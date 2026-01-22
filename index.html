@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MestMall Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.5.0/dist/Recharts.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+        const { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = Recharts;
+
+        const rawData = [
+          {"tarih": "2026-01-20", "tutar": 40576.38, "adet": 4, "urun": "Aliaxin LV", "firma": "Metspharma"},
+          {"tarih": "2026-01-13", "tutar": 101611.24, "adet": 10, "urun": "Aliaxin SR", "firma": "Metspharma"},
+          {"tarih": "2026-01-13", "tutar": 6600.0, "adet": 2, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
+          {"tarih": "2026-01-09", "tutar": 46079.32, "adet": 5, "urun": "Aliaxin LV", "firma": "Metspharma"},
+          {"tarih": "2026-01-09", "tutar": 5520.28, "adet": 2, "urun": "Aptos Nano Spring", "firma": "Aptos TR"},
+          {"tarih": "2026-01-09", "tutar": 9000.0, "adet": 3, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
+          {"tarih": "2025-12-25", "tutar": 18411.42, "adet": 1, "urun": "Aptos Excellence Visage", "firma": "Aptos TR"},
+          {"tarih": "2025-12-25", "tutar": 25679.61, "adet": 1, "urun": "Üç Kavanoz", "firma": "Zarbun"},
+          {"tarih": "2025-12-24", "tutar": 10281.93, "adet": 1, "urun": "Aliaxin LV", "firma": "Metspharma"},
+          {"tarih": "2025-12-24", "tutar": 8315.22, "adet": 1, "urun": "Profhilo 64 mg/ 2 ml", "firma": "Metspharma"},
+          {"tarih": "2025-12-23", "tutar": 192.29, "adet": 1, "urun": "Test Hepta", "firma": "Metspharma"},
+          {"tarih": "2025-12-23", "tutar": 9404.43, "adet": 1, "urun": "Zar-D", "firma": "Zarbun"},
+          {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
+          {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
+          {"tarih": "2025-12-02", "tutar": 3300.0, "adet": 1, "urun": "Kırmızı Kavanoz", "firma": "Bedya"}
+        ];
+
+        const PIE_COLORS = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#ef4444', '#6366f1', '#14b8a6'];
+
+        const Dashboard = () => {
+          const [period, setPeriod] = useState('all');
+
+          const filteredData = useMemo(() => {
+            const now = new Date('2026-01-22');
+            
+            return rawData.filter(item => {
+              const itemDate = new Date(item.tarih);
+              const diffDays = Math.floor((now - itemDate) / (1000 * 60 * 60 * 24));
+              
+              switch(period) {
+                case 'daily': return diffDays <= 1;
+                case 'weekly': return diffDays <= 7;
+                case 'monthly': return diffDays <= 30;
+                case 'quarterly': return diffDays <= 90;
+                case 'biannual': return diffDays <= 180;
+                case 'yearly': return diffDays <= 365;
+                default: return true;
+              }
+            });
+          }, [period]);
+
+          const topProductsByQty = useMemo(() => {
+            const productMap = {};
+            filteredData.forEach(item => {
+              if (!productMap[item.urun]) {
+                productMap[item.urun] = { name: item.urun, adet: 0, tutar: 0 };
+              }
+              productMap[item.urun].adet += item.adet;
+              productMap[item.urun].tutar += item.tutar;
+            });
+            
+            return Object.values(productMap)
+              .sort((a, b) => b.adet - a.adet)
+              .slice(0, 5);
+          }, [filteredData]);
+
+          const topProductsByAmount = useMemo(() => {
+            const productMap = {};
+            filteredData.forEach(item => {
+              if (!productMap[item.urun]) {
+                productMap[item.urun] = { name: item.urun, tutar: 0, adet: 0 };
+              }
+              productMap[item.urun].tutar += item.tutar;
+              productMap[item.urun].adet += item.adet;
+            });
+            
+            return Object.values(productMap)
+              .sort((a, b) => b.tutar - a.tutar)
+              .slice(0, 5);
+          }, [filteredData]);
+
+          const firmData = useMemo(() => {
+            const firmMap = {};
+            filteredData.forEach(item => {
+              if (!firmMap[item.firma]) {
+                firmMap[item.firma] = { name: item.firma, value: 0, adet: 0 };
+              }
+              firmMap[item.firma].value += item.tutar;
+              firmMap[item.firma].adet += item.adet;
+            });
+            
+            return Object.values(firmMap).sort((a, b) => b.value - a.value);
+          }, [filteredData]);
+
+          const stats = useMemo(() => {
+            const totalAmount = filteredData.reduce((sum, item) => sum + item.tutar, 0);
+            const totalQty = filteredData.reduce((sum, item) => sum + item.adet, 0);
+            const totalOrders = filteredData.length;
+            const avgOrder = totalAmount / totalOrders || 0;
+            
+            return { totalAmount, totalQty, totalOrders, avgOrder };
+          }, [filteredData]);
+
+          const CustomTooltip = ({ active, payload }) => {
+            if (active && payload && payload.length) {
+              return (
+                <div className="bg-slate-900/95 backdrop-blur-xl border border-cyan-500/30 rounded-xl p-4 shadow-2xl">
+                  <p className="text-white font-semibold mb-2">{payload[0].payload.name}</p>
+                  {payload.map((entry, index) => (
+                    <p key={index} className="text-cyan-400 text-sm">
+                      {entry.name}: <span className="font-bold">{entry.value.toLocaleString('tr-TR')}</span>
+                    </p>
+                  ))}
+                </div>
+              );
+            }
+            return null;
+          };
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-4 md:p-8">
+              <style>{`
+                @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap');
+                
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                
+                body { 
+                  font-family: 'Inter', sans-serif; 
+                  overflow-x: hidden;
+                }
+                
+                .title-font { font-family: 'Orbitron', sans-serif; }
+                
+                .animate-float {
+                  animation: float 6s ease-in-out infinite;
+                }
+                
+                @keyframes float {
+                  0%, 100% { transform: translateY(0px); }
+                  50% { transform: translateY(-20px); }
+                }
+                
+                .animate-slide-in {
+                  animation: slideIn 0.8s ease-out forwards;
+                  opacity: 0;
+                }
+                
+                @keyframes slideIn {
+                  from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                  }
+                  to {
+                    opacity: 1;
+                    transform: translateY(0);
+                  }
+                }
+                
+                .card {
+                  animation: cardAppear 0.6s ease-out forwards;
+                  opacity: 0;
+                }
+                
+                @keyframes cardAppear {
+                  from {
+                    opacity: 0;
+                    transform: scale(0.95);
+                  }
+                  to {
+                    opacity: 1;
+                    transform: scale(1);
+                  }
+                }
+                
+                .stat-card:nth-child(1) { animation-delay: 0.1s; }
+                .stat-card:nth-child(2) { animation-delay: 0.2s; }
+                .stat-card:nth-child(3) { animation-delay: 0.3s; }
+                .stat-card:nth-child(4) { animation-delay: 0.4s; }
+                
+                .glow {
+                  box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+                }
+                
+                .hover-lift {
+                  transition: transform 0.3s ease, box-shadow 0.3s ease;
+                }
+                
+                .hover-lift:hover {
+                  transform: translateY(-8px);
+                  box-shadow: 0 20px 40px rgba(6, 182, 212, 0.4);
+                }
+                
+                .gradient-text {
+                  background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
+                  -webkit-background-clip: text;
+                  -webkit-text-fill-color: transparent;
+                  background-clip: text;
+                }
+                
+                .gradient-border {
+                  position: relative;
+                  background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+                  border: 1px solid transparent;
+                  border-radius: 1rem;
+                }
+                
+                .gradient-border::before {
+                  content: '';
+                  position: absolute;
+                  inset: 0;
+                  border-radius: 1rem;
+                  padding: 2px;
+                  background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+                  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                  -webkit-mask-composite: xor;
+                  mask-composite: exclude;
+                }
+              `}</style>
+
+              {/* Background Effects */}
+              <div className="fixed inset-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-20 right-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-float" />
+                <div className="absolute bottom-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-float" style={{animationDelay: '3s'}} />
+              </div>
+
+              <div className="relative z-10 max-w-7xl mx-auto">
+                {/* Header */}
+                <div className="mb-12 animate-slide-in">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-2 h-16 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full" />
+                    <h1 className="text-5xl md:text-6xl font-black title-font gradient-text">
+                      MestMall
+                    </h1>
+                  </div>
+                  <p className="text-xl text-slate-400 ml-6">Sipariş Analiz Dashboard</p>
+                </div>
+
+                {/* Period Filter */}
+                <div className="mb-8 animate-slide-in" style={{animationDelay: '0.2s'}}>
+                  <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 glow">
+                    <label className="block text-sm font-semibold text-cyan-400 mb-3 uppercase tracking-wider">
+                      Periyot Seçimi
+                    </label>
+                    <select 
+                      value={period} 
+                      onChange={(e) => setPeriod(e.target.value)}
+                      className="w-full md:w-auto bg-slate-900/80 border-2 border-cyan-500/50 text-white rounded-xl px-6 py-3 text-lg font-semibold focus:outline-none focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20 transition-all cursor-pointer hover:bg-slate-900"
+                    >
+                      <option value="all">Tüm Dönem</option>
+                      <option value="daily">Günlük Siparişler</option>
+                      <option value="weekly">Haftalık Siparişler</option>
+                      <option value="monthly">Aylık Siparişler</option>
+                      <option value="quarterly">3 Aylık Siparişler</option>
+                      <option value="biannual">6 Aylık Siparişler</option>
+                      <option value="yearly">Yıllık Siparişler</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                  <div className="stat-card card gradient-border p-6 hover-lift">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-cyan-400 text-sm font-semibold uppercase tracking-wider">Toplam Tutar</span>
+                      <span className="text-3xl">💰</span>
+                    </div>
+                    <div className="text-3xl font-black text-white mb-1">
+                      ₺{stats.totalAmount.toLocaleString('tr-TR', {minimumFractionDigits: 2})}
+                    </div>
+                    <div className="text-slate-400 text-sm">KDV Hariç</div>
+                  </div>
+
+                  <div className="stat-card card gradient-border p-6 hover-lift">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-purple-400 text-sm font-semibold uppercase tracking-wider">Toplam Adet</span>
+                      <span className="text-3xl">📦</span>
+                    </div>
+                    <div className="text-3xl font-black text-white mb-1">
+                      {stats.totalQty.toLocaleString('tr-TR')}
+                    </div>
+                    <div className="text-slate-400 text-sm">Ürün Adedi</div>
+                  </div>
+
+                  <div className="stat-card card gradient-border p-6 hover-lift">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-amber-400 text-sm font-semibold uppercase tracking-wider">Sipariş Sayısı</span>
+                      <span className="text-3xl">📊</span>
+                    </div>
+                    <div className="text-3xl font-black text-white mb-1">
+                      {stats.totalOrders}
+                    </div>
+                    <div className="text-slate-400 text-sm">Toplam Sipariş</div>
+                  </div>
+
+                  <div className="stat-card card gradient-border p-6 hover-lift">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-emerald-400 text-sm font-semibold uppercase tracking-wider">Ortalama</span>
+                      <span className="text-3xl">📈</span>
+                    </div>
+                    <div className="text-3xl font-black text-white mb-1">
+                      ₺{stats.avgOrder.toLocaleString('tr-TR', {minimumFractionDigits: 0})}
+                    </div>
+                    <div className="text-slate-400 text-sm">Sipariş Başına</div>
+                  </div>
+                </div>
+
+                {/* Charts Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                  {/* Top Products by Quantity */}
+                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.3s'}}>
+                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                      <span className="text-cyan-400">📦</span>
+                      <span className="gradient-text">Top 5 Ürün - Adet</span>
+                    </h3>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={topProductsByQty}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                        <XAxis 
+                          dataKey="name" 
+                          angle={-45} 
+                          textAnchor="end" 
+                          height={100}
+                          tick={{ fill: '#94a3b8', fontSize: 12 }}
+                        />
+                        <YAxis tick={{ fill: '#94a3b8' }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Bar dataKey="adet" fill="url(#colorGradient1)" radius={[8, 8, 0, 0]} />
+                        <defs>
+                          <linearGradient id="colorGradient1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#06b6d4" stopOpacity={1}/>
+                            <stop offset="100%" stopColor="#0891b2" stopOpacity={0.8}/>
+                          </linearGradient>
+                        </defs>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  {/* Top Products by Amount */}
+                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.4s'}}>
+                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                      <span className="text-purple-400">💎</span>
+                      <span className="gradient-text">Top 5 Ürün - Tutar</span>
+                    </h3>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <BarChart data={topProductsByAmount}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                        <XAxis 
+                          dataKey="name" 
+                          angle={-45} 
+                          textAnchor="end" 
+                          height={100}
+                          tick={{ fill: '#94a3b8', fontSize: 12 }}
+                        />
+                        <YAxis tick={{ fill: '#94a3b8' }} />
+                        <Tooltip content={<CustomTooltip />} />
+                        <Bar dataKey="tutar" fill="url(#colorGradient2)" radius={[8, 8, 0, 0]} />
+                        <defs>
+                          <linearGradient id="colorGradient2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#8b5cf6" stopOpacity={1}/>
+                            <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.8}/>
+                          </linearGradient>
+                        </defs>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                {/* Company Distribution */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.5s'}}>
+                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                      <span className="text-amber-400">🏢</span>
+                      <span className="gradient-text">Firma Dağılımı</span>
+                    </h3>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <PieChart>
+                        <Pie
+                          data={firmData}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={100}
+                          fill="#8884d8"
+                          dataKey="value"
+                        >
+                          {firmData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip content={<CustomTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.6s'}}>
+                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                      <span className="text-emerald-400">📋</span>
+                      <span className="gradient-text">Firma Detayları</span>
+                    </h3>
+                    <div className="space-y-4">
+                      {firmData.map((firma, idx) => (
+                        <div key={idx} className="bg-slate-900/50 rounded-xl p-4 border border-slate-700/30 hover:border-cyan-500/50 transition-all">
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="font-bold text-white">{firma.name}</span>
+                            <span className="text-cyan-400 font-semibold">{firma.adet} adet</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400 text-sm">Toplam Tutar</span>
+                            <span className="text-purple-400 font-bold">₺{firma.value.toLocaleString('tr-TR', {minimumFractionDigits: 2})}</span>
+                          </div>
+                          <div className="mt-2 h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000"
+                              style={{width: `${(firma.value / stats.totalAmount * 100)}%`}}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="mt-12 text-center text-slate-500 text-sm">
+                  <p>MestMall Dashboard • Güncel Veri Analizi • {new Date().toLocaleDateString('tr-TR')}</p>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
