@@ -4,444 +4,790 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MestMall Dashboard</title>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://unpkg.com/recharts@2.5.0/dist/Recharts.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom right, #020617, #0f172a, #020617);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .title-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            animation: cardAppear 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .glow {
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+        }
+        
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(6, 182, 212, 0.2);
+        }
+        
+        .gradient-border {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 1rem;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: #94a3b8;
+        }
+        
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-label {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #06b6d4;
+        }
+        
+        select {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 0.75rem;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        select:hover {
+            border-color: #06b6d4;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #06b6d4;
+        }
+        
+        option {
+            background: #0f172a;
+            padding: 0.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            padding: 1.5rem;
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-description {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .firm-details {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        
+        .firm-item {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .firm-item:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+        
+        .firm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .firm-name {
+            font-weight: 700;
+        }
+        
+        .firm-qty {
+            color: #06b6d4;
+            font-weight: 600;
+        }
+        
+        .firm-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .firm-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .firm-amount {
+            color: #a855f7;
+            font-weight: 700;
+        }
+        
+        .progress-bar {
+            margin-top: 0.5rem;
+            height: 0.5rem;
+            background: #475569;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #06b6d4, #8b5cf6);
+            border-radius: 9999px;
+            transition: width 1s ease;
+        }
+        
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-    <div id="root"></div>
+    <div class="container">
+        <!-- Header -->
+        <div class="header animate-slide-in">
+            <h1 class="title title-font gradient-text">MestMall Dashboard</h1>
+            <p class="subtitle">Satış Analiz ve Raporlama Sistemi</p>
+        </div>
 
-    <script type="text/babel">
-        const { useState, useMemo } = React;
-        const { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = Recharts;
+        <!-- Period Filter -->
+        <div class="filter-container animate-slide-in" style="animation-delay: 0.2s;">
+            <label class="filter-label">📅 Dönem Seçin:</label>
+            <select id="periodFilter">
+                <option value="all">Tüm Dönem</option>
+                <option value="daily">Günlük Siparişler</option>
+                <option value="weekly">Haftalık Siparişler</option>
+                <option value="monthly">Aylık Siparişler</option>
+                <option value="quarterly">3 Aylık Siparişler</option>
+                <option value="biannual">6 Aylık Siparişler</option>
+                <option value="yearly">Yıllık Siparişler</option>
+            </select>
+        </div>
 
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card card gradient-border hover-lift">
+                <div class="stat-header">
+                    <span class="stat-label" style="color: #06b6d4;">Toplam Tutar</span>
+                    <span class="stat-icon">💰</span>
+                </div>
+                <div class="stat-value" id="totalAmount">₺0.00</div>
+                <div class="stat-description">KDV Hariç</div>
+            </div>
+
+            <div class="stat-card card gradient-border hover-lift">
+                <div class="stat-header">
+                    <span class="stat-label" style="color: #a855f7;">Toplam Adet</span>
+                    <span class="stat-icon">📦</span>
+                </div>
+                <div class="stat-value" id="totalQty">0</div>
+                <div class="stat-description">Ürün Adedi</div>
+            </div>
+
+            <div class="stat-card card gradient-border hover-lift">
+                <div class="stat-header">
+                    <span class="stat-label" style="color: #f59e0b;">Sipariş Sayısı</span>
+                    <span class="stat-icon">📊</span>
+                </div>
+                <div class="stat-value" id="totalOrders">0</div>
+                <div class="stat-description">Toplam Sipariş</div>
+            </div>
+
+            <div class="stat-card card gradient-border hover-lift">
+                <div class="stat-header">
+                    <span class="stat-label" style="color: #10b981;">Ortalama</span>
+                    <span class="stat-icon">📈</span>
+                </div>
+                <div class="stat-value" id="avgOrder">₺0</div>
+                <div class="stat-description">Sipariş Başına</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Top Products by Quantity -->
+            <div class="chart-card card hover-lift" style="animation-delay: 0.3s;">
+                <h3 class="chart-title">
+                    <span style="color: #06b6d4;">📦</span>
+                    <span class="gradient-text">Top 5 Ürün - Adet</span>
+                </h3>
+                <div class="chart-container">
+                    <canvas id="qtyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Products by Amount -->
+            <div class="chart-card card hover-lift" style="animation-delay: 0.4s;">
+                <h3 class="chart-title">
+                    <span style="color: #a855f7;">💎</span>
+                    <span class="gradient-text">Top 5 Ürün - Tutar</span>
+                </h3>
+                <div class="chart-container">
+                    <canvas id="amountChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Company Distribution -->
+        <div class="charts-grid">
+            <div class="chart-card card hover-lift" style="animation-delay: 0.5s;">
+                <h3 class="chart-title">
+                    <span style="color: #f59e0b;">🏢</span>
+                    <span class="gradient-text">Firma Dağılımı</span>
+                </h3>
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="firm-details card hover-lift" style="animation-delay: 0.6s;">
+                <h3 class="chart-title">
+                    <span style="color: #10b981;">📋</span>
+                    <span class="gradient-text">Firma Detayları</span>
+                </h3>
+                <div id="firmDetails"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>MestMall Dashboard • Güncel Veri Analizi • <span id="currentDate"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Raw Data
         const rawData = [
-          {"tarih": "2026-01-20", "tutar": 40576.38, "adet": 4, "urun": "Aliaxin LV", "firma": "Metspharma"},
-          {"tarih": "2026-01-13", "tutar": 101611.24, "adet": 10, "urun": "Aliaxin SR", "firma": "Metspharma"},
-          {"tarih": "2026-01-13", "tutar": 6600.0, "adet": 2, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
-          {"tarih": "2026-01-09", "tutar": 46079.32, "adet": 5, "urun": "Aliaxin LV", "firma": "Metspharma"},
-          {"tarih": "2026-01-09", "tutar": 5520.28, "adet": 2, "urun": "Aptos Nano Spring", "firma": "Aptos TR"},
-          {"tarih": "2026-01-09", "tutar": 9000.0, "adet": 3, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
-          {"tarih": "2025-12-25", "tutar": 18411.42, "adet": 1, "urun": "Aptos Excellence Visage", "firma": "Aptos TR"},
-          {"tarih": "2025-12-25", "tutar": 25679.61, "adet": 1, "urun": "Üç Kavanoz", "firma": "Zarbun"},
-          {"tarih": "2025-12-24", "tutar": 10281.93, "adet": 1, "urun": "Aliaxin LV", "firma": "Metspharma"},
-          {"tarih": "2025-12-24", "tutar": 8315.22, "adet": 1, "urun": "Profhilo 64 mg/ 2 ml", "firma": "Metspharma"},
-          {"tarih": "2025-12-23", "tutar": 192.29, "adet": 1, "urun": "Test Hepta", "firma": "Metspharma"},
-          {"tarih": "2025-12-23", "tutar": 9404.43, "adet": 1, "urun": "Zar-D", "firma": "Zarbun"},
-          {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
-          {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
-          {"tarih": "2025-12-02", "tutar": 3300.0, "adet": 1, "urun": "Kırmızı Kavanoz", "firma": "Bedya"}
+            {"tarih": "2026-01-20", "tutar": 40576.38, "adet": 4, "urun": "Aliaxin LV", "firma": "Metspharma"},
+            {"tarih": "2026-01-13", "tutar": 101611.24, "adet": 10, "urun": "Aliaxin SR", "firma": "Metspharma"},
+            {"tarih": "2026-01-13", "tutar": 6600.0, "adet": 2, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
+            {"tarih": "2026-01-09", "tutar": 46079.32, "adet": 5, "urun": "Aliaxin LV", "firma": "Metspharma"},
+            {"tarih": "2026-01-09", "tutar": 5520.28, "adet": 2, "urun": "Aptos Nano Spring", "firma": "Aptos TR"},
+            {"tarih": "2026-01-09", "tutar": 9000.0, "adet": 3, "urun": "Kırmızı Kavanoz", "firma": "Bedya"},
+            {"tarih": "2025-12-25", "tutar": 18411.42, "adet": 1, "urun": "Aptos Excellence Visage", "firma": "Aptos TR"},
+            {"tarih": "2025-12-25", "tutar": 25679.61, "adet": 1, "urun": "Üç Kavanoz", "firma": "Zarbun"},
+            {"tarih": "2025-12-24", "tutar": 10281.93, "adet": 1, "urun": "Aliaxin LV", "firma": "Metspharma"},
+            {"tarih": "2025-12-24", "tutar": 8315.22, "adet": 1, "urun": "Profhilo 64 mg/ 2 ml", "firma": "Metspharma"},
+            {"tarih": "2025-12-23", "tutar": 192.29, "adet": 1, "urun": "Test Hepta", "firma": "Metspharma"},
+            {"tarih": "2025-12-23", "tutar": 9404.43, "adet": 1, "urun": "Zar-D", "firma": "Zarbun"},
+            {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
+            {"tarih": "2025-12-22", "tutar": 485315.09, "adet": 50, "urun": "Aliaxin SV", "firma": "Metspharma"},
+            {"tarih": "2025-12-02", "tutar": 3300.0, "adet": 1, "urun": "Kırmızı Kavanoz", "firma": "Bedya"}
         ];
 
         const PIE_COLORS = ['#06b6d4', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#ef4444', '#6366f1', '#14b8a6'];
 
-        const Dashboard = () => {
-          const [period, setPeriod] = useState('all');
+        let qtyChart, amountChart, pieChart;
 
-          const filteredData = useMemo(() => {
+        // Filter data based on period
+        function filterData(period) {
             const now = new Date('2026-01-22');
             
             return rawData.filter(item => {
-              const itemDate = new Date(item.tarih);
-              const diffDays = Math.floor((now - itemDate) / (1000 * 60 * 60 * 24));
-              
-              switch(period) {
-                case 'daily': return diffDays <= 1;
-                case 'weekly': return diffDays <= 7;
-                case 'monthly': return diffDays <= 30;
-                case 'quarterly': return diffDays <= 90;
-                case 'biannual': return diffDays <= 180;
-                case 'yearly': return diffDays <= 365;
-                default: return true;
-              }
+                const itemDate = new Date(item.tarih);
+                const diffDays = Math.floor((now - itemDate) / (1000 * 60 * 60 * 24));
+                
+                switch(period) {
+                    case 'daily': return diffDays <= 1;
+                    case 'weekly': return diffDays <= 7;
+                    case 'monthly': return diffDays <= 30;
+                    case 'quarterly': return diffDays <= 90;
+                    case 'biannual': return diffDays <= 180;
+                    case 'yearly': return diffDays <= 365;
+                    default: return true;
+                }
             });
-          }, [period]);
+        }
 
-          const topProductsByQty = useMemo(() => {
-            const productMap = {};
-            filteredData.forEach(item => {
-              if (!productMap[item.urun]) {
-                productMap[item.urun] = { name: item.urun, adet: 0, tutar: 0 };
-              }
-              productMap[item.urun].adet += item.adet;
-              productMap[item.urun].tutar += item.tutar;
-            });
-            
-            return Object.values(productMap)
-              .sort((a, b) => b.adet - a.adet)
-              .slice(0, 5);
-          }, [filteredData]);
-
-          const topProductsByAmount = useMemo(() => {
-            const productMap = {};
-            filteredData.forEach(item => {
-              if (!productMap[item.urun]) {
-                productMap[item.urun] = { name: item.urun, tutar: 0, adet: 0 };
-              }
-              productMap[item.urun].tutar += item.tutar;
-              productMap[item.urun].adet += item.adet;
-            });
-            
-            return Object.values(productMap)
-              .sort((a, b) => b.tutar - a.tutar)
-              .slice(0, 5);
-          }, [filteredData]);
-
-          const firmData = useMemo(() => {
-            const firmMap = {};
-            filteredData.forEach(item => {
-              if (!firmMap[item.firma]) {
-                firmMap[item.firma] = { name: item.firma, value: 0, adet: 0 };
-              }
-              firmMap[item.firma].value += item.tutar;
-              firmMap[item.firma].adet += item.adet;
-            });
-            
-            return Object.values(firmMap).sort((a, b) => b.value - a.value);
-          }, [filteredData]);
-
-          const stats = useMemo(() => {
-            const totalAmount = filteredData.reduce((sum, item) => sum + item.tutar, 0);
-            const totalQty = filteredData.reduce((sum, item) => sum + item.adet, 0);
-            const totalOrders = filteredData.length;
+        // Calculate statistics
+        function calculateStats(data) {
+            const totalAmount = data.reduce((sum, item) => sum + item.tutar, 0);
+            const totalQty = data.reduce((sum, item) => sum + item.adet, 0);
+            const totalOrders = data.length;
             const avgOrder = totalAmount / totalOrders || 0;
             
             return { totalAmount, totalQty, totalOrders, avgOrder };
-          }, [filteredData]);
+        }
 
-          const CustomTooltip = ({ active, payload }) => {
-            if (active && payload && payload.length) {
-              return (
-                <div className="bg-slate-900/95 backdrop-blur-xl border border-cyan-500/30 rounded-xl p-4 shadow-2xl">
-                  <p className="text-white font-semibold mb-2">{payload[0].payload.name}</p>
-                  {payload.map((entry, index) => (
-                    <p key={index} className="text-cyan-400 text-sm">
-                      {entry.name}: <span className="font-bold">{entry.value.toLocaleString('tr-TR')}</span>
-                    </p>
-                  ))}
-                </div>
-              );
+        // Get top products by quantity
+        function getTopProductsByQty(data) {
+            const productMap = {};
+            data.forEach(item => {
+                if (!productMap[item.urun]) {
+                    productMap[item.urun] = { name: item.urun, adet: 0, tutar: 0 };
+                }
+                productMap[item.urun].adet += item.adet;
+                productMap[item.urun].tutar += item.tutar;
+            });
+            
+            return Object.values(productMap)
+                .sort((a, b) => b.adet - a.adet)
+                .slice(0, 5);
+        }
+
+        // Get top products by amount
+        function getTopProductsByAmount(data) {
+            const productMap = {};
+            data.forEach(item => {
+                if (!productMap[item.urun]) {
+                    productMap[item.urun] = { name: item.urun, tutar: 0, adet: 0 };
+                }
+                productMap[item.urun].tutar += item.tutar;
+                productMap[item.urun].adet += item.adet;
+            });
+            
+            return Object.values(productMap)
+                .sort((a, b) => b.tutar - a.tutar)
+                .slice(0, 5);
+        }
+
+        // Get firm data
+        function getFirmData(data) {
+            const firmMap = {};
+            data.forEach(item => {
+                if (!firmMap[item.firma]) {
+                    firmMap[item.firma] = { name: item.firma, value: 0, adet: 0 };
+                }
+                firmMap[item.firma].value += item.tutar;
+                firmMap[item.firma].adet += item.adet;
+            });
+            
+            return Object.values(firmMap).sort((a, b) => b.value - a.value);
+        }
+
+        // Update stats display
+        function updateStats(stats) {
+            document.getElementById('totalAmount').textContent = 
+                '₺' + stats.totalAmount.toLocaleString('tr-TR', {minimumFractionDigits: 2});
+            document.getElementById('totalQty').textContent = 
+                stats.totalQty.toLocaleString('tr-TR');
+            document.getElementById('totalOrders').textContent = stats.totalOrders;
+            document.getElementById('avgOrder').textContent = 
+                '₺' + stats.avgOrder.toLocaleString('tr-TR', {minimumFractionDigits: 0});
+        }
+
+        // Update quantity chart
+        function updateQtyChart(data) {
+            const ctx = document.getElementById('qtyChart').getContext('2d');
+            
+            if (qtyChart) {
+                qtyChart.destroy();
             }
-            return null;
-          };
+            
+            qtyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.name),
+                    datasets: [{
+                        label: 'Adet',
+                        data: data.map(d => d.adet),
+                        backgroundColor: 'rgba(6, 182, 212, 0.8)',
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#06b6d4',
+                            borderColor: '#06b6d4',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#1e293b'
+                            },
+                            ticks: {
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
 
-          return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-4 md:p-8">
-              <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap');
-                
-                * { margin: 0; padding: 0; box-sizing: border-box; }
-                
-                body { 
-                  font-family: 'Inter', sans-serif; 
-                  overflow-x: hidden;
+        // Update amount chart
+        function updateAmountChart(data) {
+            const ctx = document.getElementById('amountChart').getContext('2d');
+            
+            if (amountChart) {
+                amountChart.destroy();
+            }
+            
+            amountChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.name),
+                    datasets: [{
+                        label: 'Tutar',
+                        data: data.map(d => d.tutar),
+                        backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#a855f7',
+                            borderColor: '#8b5cf6',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return '₺' + context.parsed.y.toLocaleString('tr-TR', {minimumFractionDigits: 2});
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#1e293b'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    return '₺' + value.toLocaleString('tr-TR');
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
                 }
-                
-                .title-font { font-family: 'Orbitron', sans-serif; }
-                
-                .animate-float {
-                  animation: float 6s ease-in-out infinite;
-                }
-                
-                @keyframes float {
-                  0%, 100% { transform: translateY(0px); }
-                  50% { transform: translateY(-20px); }
-                }
-                
-                .animate-slide-in {
-                  animation: slideIn 0.8s ease-out forwards;
-                  opacity: 0;
-                }
-                
-                @keyframes slideIn {
-                  from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                  }
-                  to {
-                    opacity: 1;
-                    transform: translateY(0);
-                  }
-                }
-                
-                .card {
-                  animation: cardAppear 0.6s ease-out forwards;
-                  opacity: 0;
-                }
-                
-                @keyframes cardAppear {
-                  from {
-                    opacity: 0;
-                    transform: scale(0.95);
-                  }
-                  to {
-                    opacity: 1;
-                    transform: scale(1);
-                  }
-                }
-                
-                .stat-card:nth-child(1) { animation-delay: 0.1s; }
-                .stat-card:nth-child(2) { animation-delay: 0.2s; }
-                .stat-card:nth-child(3) { animation-delay: 0.3s; }
-                .stat-card:nth-child(4) { animation-delay: 0.4s; }
-                
-                .glow {
-                  box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
-                }
-                
-                .hover-lift {
-                  transition: transform 0.3s ease, box-shadow 0.3s ease;
-                }
-                
-                .hover-lift:hover {
-                  transform: translateY(-8px);
-                  box-shadow: 0 20px 40px rgba(6, 182, 212, 0.4);
-                }
-                
-                .gradient-text {
-                  background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
-                  -webkit-background-clip: text;
-                  -webkit-text-fill-color: transparent;
-                  background-clip: text;
-                }
-                
-                .gradient-border {
-                  position: relative;
-                  background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
-                  border: 1px solid transparent;
-                  border-radius: 1rem;
-                }
-                
-                .gradient-border::before {
-                  content: '';
-                  position: absolute;
-                  inset: 0;
-                  border-radius: 1rem;
-                  padding: 2px;
-                  background: linear-gradient(135deg, #06b6d4, #8b5cf6);
-                  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-                  -webkit-mask-composite: xor;
-                  mask-composite: exclude;
-                }
-              `}</style>
+            });
+        }
 
-              {/* Background Effects */}
-              <div className="fixed inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute top-20 right-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-float" />
-                <div className="absolute bottom-20 left-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-float" style={{animationDelay: '3s'}} />
-              </div>
+        // Update pie chart
+        function updatePieChart(data) {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+            
+            if (pieChart) {
+                pieChart.destroy();
+            }
+            
+            pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: data.map(d => d.name),
+                    datasets: [{
+                        data: data.map(d => d.value),
+                        backgroundColor: PIE_COLORS,
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#06b6d4',
+                            borderColor: '#06b6d4',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return label + ': ₺' + value.toLocaleString('tr-TR', {minimumFractionDigits: 2}) + ' (' + percentage + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
 
-              <div className="relative z-10 max-w-7xl mx-auto">
-                {/* Header */}
-                <div className="mb-12 animate-slide-in">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-2 h-16 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full" />
-                    <h1 className="text-5xl md:text-6xl font-black title-font gradient-text">
-                      MestMall
-                    </h1>
-                  </div>
-                  <p className="text-xl text-slate-400 ml-6">Sipariş Analiz Dashboard</p>
-                </div>
-
-                {/* Period Filter */}
-                <div className="mb-8 animate-slide-in" style={{animationDelay: '0.2s'}}>
-                  <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 glow">
-                    <label className="block text-sm font-semibold text-cyan-400 mb-3 uppercase tracking-wider">
-                      Periyot Seçimi
-                    </label>
-                    <select 
-                      value={period} 
-                      onChange={(e) => setPeriod(e.target.value)}
-                      className="w-full md:w-auto bg-slate-900/80 border-2 border-cyan-500/50 text-white rounded-xl px-6 py-3 text-lg font-semibold focus:outline-none focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/20 transition-all cursor-pointer hover:bg-slate-900"
-                    >
-                      <option value="all">Tüm Dönem</option>
-                      <option value="daily">Günlük Siparişler</option>
-                      <option value="weekly">Haftalık Siparişler</option>
-                      <option value="monthly">Aylık Siparişler</option>
-                      <option value="quarterly">3 Aylık Siparişler</option>
-                      <option value="biannual">6 Aylık Siparişler</option>
-                      <option value="yearly">Yıllık Siparişler</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-                  <div className="stat-card card gradient-border p-6 hover-lift">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-cyan-400 text-sm font-semibold uppercase tracking-wider">Toplam Tutar</span>
-                      <span className="text-3xl">💰</span>
+        // Update firm details
+        function updateFirmDetails(firmData, stats) {
+            const container = document.getElementById('firmDetails');
+            container.innerHTML = '';
+            
+            firmData.forEach((firma, idx) => {
+                const percentage = (firma.value / stats.totalAmount * 100).toFixed(1);
+                
+                const firmItem = document.createElement('div');
+                firmItem.className = 'firm-item';
+                firmItem.innerHTML = `
+                    <div class="firm-header">
+                        <span class="firm-name">${firma.name}</span>
+                        <span class="firm-qty">${firma.adet} adet</span>
                     </div>
-                    <div className="text-3xl font-black text-white mb-1">
-                      ₺{stats.totalAmount.toLocaleString('tr-TR', {minimumFractionDigits: 2})}
+                    <div class="firm-footer">
+                        <span class="firm-label">Toplam Tutar</span>
+                        <span class="firm-amount">₺${firma.value.toLocaleString('tr-TR', {minimumFractionDigits: 2})}</span>
                     </div>
-                    <div className="text-slate-400 text-sm">KDV Hariç</div>
-                  </div>
-
-                  <div className="stat-card card gradient-border p-6 hover-lift">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-purple-400 text-sm font-semibold uppercase tracking-wider">Toplam Adet</span>
-                      <span className="text-3xl">📦</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%"></div>
                     </div>
-                    <div className="text-3xl font-black text-white mb-1">
-                      {stats.totalQty.toLocaleString('tr-TR')}
-                    </div>
-                    <div className="text-slate-400 text-sm">Ürün Adedi</div>
-                  </div>
+                `;
+                
+                container.appendChild(firmItem);
+            });
+        }
 
-                  <div className="stat-card card gradient-border p-6 hover-lift">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-amber-400 text-sm font-semibold uppercase tracking-wider">Sipariş Sayısı</span>
-                      <span className="text-3xl">📊</span>
-                    </div>
-                    <div className="text-3xl font-black text-white mb-1">
-                      {stats.totalOrders}
-                    </div>
-                    <div className="text-slate-400 text-sm">Toplam Sipariş</div>
-                  </div>
+        // Update all displays
+        function updateDashboard() {
+            const period = document.getElementById('periodFilter').value;
+            const filteredData = filterData(period);
+            
+            const stats = calculateStats(filteredData);
+            const topQty = getTopProductsByQty(filteredData);
+            const topAmount = getTopProductsByAmount(filteredData);
+            const firmData = getFirmData(filteredData);
+            
+            updateStats(stats);
+            updateQtyChart(topQty);
+            updateAmountChart(topAmount);
+            updatePieChart(firmData);
+            updateFirmDetails(firmData, stats);
+        }
 
-                  <div className="stat-card card gradient-border p-6 hover-lift">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-emerald-400 text-sm font-semibold uppercase tracking-wider">Ortalama</span>
-                      <span className="text-3xl">📈</span>
-                    </div>
-                    <div className="text-3xl font-black text-white mb-1">
-                      ₺{stats.avgOrder.toLocaleString('tr-TR', {minimumFractionDigits: 0})}
-                    </div>
-                    <div className="text-slate-400 text-sm">Sipariş Başına</div>
-                  </div>
-                </div>
-
-                {/* Charts Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                  {/* Top Products by Quantity */}
-                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.3s'}}>
-                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                      <span className="text-cyan-400">📦</span>
-                      <span className="gradient-text">Top 5 Ürün - Adet</span>
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={topProductsByQty}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                        <XAxis 
-                          dataKey="name" 
-                          angle={-45} 
-                          textAnchor="end" 
-                          height={100}
-                          tick={{ fill: '#94a3b8', fontSize: 12 }}
-                        />
-                        <YAxis tick={{ fill: '#94a3b8' }} />
-                        <Tooltip content={<CustomTooltip />} />
-                        <Bar dataKey="adet" fill="url(#colorGradient1)" radius={[8, 8, 0, 0]} />
-                        <defs>
-                          <linearGradient id="colorGradient1" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#06b6d4" stopOpacity={1}/>
-                            <stop offset="100%" stopColor="#0891b2" stopOpacity={0.8}/>
-                          </linearGradient>
-                        </defs>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  {/* Top Products by Amount */}
-                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.4s'}}>
-                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                      <span className="text-purple-400">💎</span>
-                      <span className="gradient-text">Top 5 Ürün - Tutar</span>
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={topProductsByAmount}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                        <XAxis 
-                          dataKey="name" 
-                          angle={-45} 
-                          textAnchor="end" 
-                          height={100}
-                          tick={{ fill: '#94a3b8', fontSize: 12 }}
-                        />
-                        <YAxis tick={{ fill: '#94a3b8' }} />
-                        <Tooltip content={<CustomTooltip />} />
-                        <Bar dataKey="tutar" fill="url(#colorGradient2)" radius={[8, 8, 0, 0]} />
-                        <defs>
-                          <linearGradient id="colorGradient2" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#8b5cf6" stopOpacity={1}/>
-                            <stop offset="100%" stopColor="#7c3aed" stopOpacity={0.8}/>
-                          </linearGradient>
-                        </defs>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                {/* Company Distribution */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.5s'}}>
-                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                      <span className="text-amber-400">🏢</span>
-                      <span className="gradient-text">Firma Dağılımı</span>
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={firmData}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                          outerRadius={100}
-                          fill="#8884d8"
-                          dataKey="value"
-                        >
-                          {firmData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip content={<CustomTooltip />} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-
-                  <div className="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 hover-lift" style={{animationDelay: '0.6s'}}>
-                    <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
-                      <span className="text-emerald-400">📋</span>
-                      <span className="gradient-text">Firma Detayları</span>
-                    </h3>
-                    <div className="space-y-4">
-                      {firmData.map((firma, idx) => (
-                        <div key={idx} className="bg-slate-900/50 rounded-xl p-4 border border-slate-700/30 hover:border-cyan-500/50 transition-all">
-                          <div className="flex justify-between items-center mb-2">
-                            <span className="font-bold text-white">{firma.name}</span>
-                            <span className="text-cyan-400 font-semibold">{firma.adet} adet</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400 text-sm">Toplam Tutar</span>
-                            <span className="text-purple-400 font-bold">₺{firma.value.toLocaleString('tr-TR', {minimumFractionDigits: 2})}</span>
-                          </div>
-                          <div className="mt-2 h-2 bg-slate-700 rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full transition-all duration-1000"
-                              style={{width: `${(firma.value / stats.totalAmount * 100)}%`}}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer */}
-                <div className="mt-12 text-center text-slate-500 text-sm">
-                  <p>MestMall Dashboard • Güncel Veri Analizi • {new Date().toLocaleDateString('tr-TR')}</p>
-                </div>
-              </div>
-            </div>
-          );
-        };
-
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<Dashboard />);
+        // Initialize
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('tr-TR');
+        document.getElementById('periodFilter').addEventListener('change', updateDashboard);
+        
+        // Initial load
+        updateDashboard();
     </script>
 </body>
 </html>
